@@ -17,11 +17,11 @@ const LS = {
   appVersion: 'psp_app_version',
 };
 
-const APP_VERSION = 5;
+const APP_VERSION = 6;
 
 const DIAS_SEMANA_NOME = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
 const DIAS_SEMANA_KEY = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
-const CARDIO_INFO = 'AEJ: seg 40min + cardio 40min; ter 40min; qua/qui 30min; sex 60min; sáb/dom 50min.';
+const CARDIO_INFO = 'AEJ diário: 40 min, até 120 bpm (conforme plano).';
 
 /* ===================== DADOS INICIAIS (SEED) — protocolo real ===================== */
 function seedConfig() {
@@ -35,16 +35,10 @@ function seedConfig() {
   };
 }
 
-function seedDieta() {
- return [
- {id:'r1',ordem:1,nome:'Café da manhã',horario:'Manhã',itens:['3 claras + 2 gemas (conforme plano: 3 ovos)','20g requeijão cremoso light OU ricota light','100g mamão OU abacaxi','Café preto sem açúcar (adoçante e leite desnatado opcionais)'],kcal:null,proteina:null,carbo:null,gordura:null},
- {id:'r2',ordem:2,nome:'Lanche da manhã',horario:'Manhã',itens:['100g frutas (banana, mamão, maçã ou morango)','30g whey protein concentrado'],kcal:null,proteina:null,carbo:null,gordura:null},
- {id:'r3',ordem:3,nome:'Almoço',horario:'Almoço',itens:['100g arroz cozido OU macarrão cozido com molho de tomate natural','150g peito de frango OU 120g carne magra','Salada verde opcional (folhas)'],kcal:null,proteina:null,carbo:null,gordura:null},
- {id:'r4',ordem:4,nome:'Lanche da tarde',horario:'Tarde',itens:['1 pão francês','50g frango OU carne magra','20g whey protein'],kcal:null,proteina:null,carbo:null,gordura:null},
- {id:'r5',ordem:5,nome:'Pré-treino',horario:'Pré-treino',itens:['Meio pão francês','20g doce de leite OU mel'],kcal:null,proteina:null,carbo:null,gordura:null},
- {id:'r6',ordem:6,nome:'Pós-treino',horario:'Pós-treino',itens:['150g frango OU 120g carne magra','50g batata inglesa','150g cenoura, beterraba ou abobrinha','Salada verde livre'],kcal:null,proteina:null,carbo:null,gordura:null}
- ];
-}
+const FASE4_MEALS = [[["2 ovo(s) inteiro(s)","20g requeijão light OU ricota light","2 pães franceses OU 4 fatias de pão integral","100g mamão OU abacaxi","Café preto sem açúcar (adoçante e leite desnatado opcionais)"],["200g frutas (banana, mamão, maçã ou morango)","30g whey protein concentrado"],["250g arroz cozido OU macarrão cozido com molho de tomate natural","100g peito de frango OU 80g carne magra","Salada verde opcional"],["2 pães franceses","50g frango OU carne magra","20g whey protein"],["Meio pão francês","20g doce de leite OU mel"],["100g frango OU 80g carne magra","200g batata inglesa","150g cenoura, beterraba ou abobrinha","Salada verde livre"]],[["2 ovo(s) inteiro(s)","20g requeijão light OU ricota light","1 pão francês","100g mamão OU abacaxi","Café preto sem açúcar (adoçante e leite desnatado opcionais)"],["150g frutas (banana, mamão, maçã ou morango)","30g whey protein concentrado"],["150g arroz cozido OU macarrão cozido com molho de tomate natural","100g peito de frango OU 80g carne magra","Salada verde opcional"],["1 pão francês","50g frango OU carne magra","20g whey protein"],["Meio pão francês","20g doce de leite OU mel"],["100g frango OU 80g carne magra","100g batata inglesa","150g cenoura, beterraba ou abobrinha","Salada verde livre"]],[["1 ovo(s) inteiro(s)","20g requeijão light OU ricota light","1 pão francês","100g mamão OU abacaxi","Café preto sem açúcar (adoçante e leite desnatado opcionais)"],["80g frutas (banana, mamão, maçã ou morango)","30g whey protein concentrado"],["70g arroz cozido OU macarrão cozido com molho de tomate natural","150g peito de frango OU 120g carne magra","Salada verde opcional"],["Meio pão francês","50g frango OU carne magra","20g whey protein"],["Meio pão francês","20g doce de leite OU mel"],["180g frango OU 150g carne magra","150g cenoura, beterraba ou abobrinha","Salada verde livre"]]];
+function dietaNumero(iso){return [3,3,1,2,3,1,2][parseISO(iso).getDay()];}
+function seedDieta(){return FASE4_MEALS.flatMap((m,n)=>m.map((itens,i)=>({id:'f4d'+(n+1)+'r'+(i+1),ciclo:n+1,ordem:i+1,nome:['Café da manhã','Lanche da manhã','Almoço','Lanche da tarde','Pré-treino','Pós-treino'][i],horario:['Manhã','Manhã','Almoço','Tarde','Pré-treino','Pós-treino'][i],itens,kcal:null,proteina:null,carbo:null,gordura:null})));}
+function dietaDia(iso){return DB.dieta.filter(r=>!r.ciclo||r.ciclo===dietaNumero(iso));}
 
 function descansoAtivo() {
   return {
@@ -56,18 +50,7 @@ function descansoAtivo() {
 function ex(nome, series, reps) { return { id: uid(), nome, series, reps }; }
 function exP(nome, protocolo) { return { id: uid(), nome, series: null, reps: null, protocolo }; }
 
-function seedTreino() {
- const desc='Periodização 3: descanso 40s em série normal / 45s em bi-série. Progredir carga com amplitude; alongamento e mobilidade quando possível.';
- return {
- seg:{nome:'Descanso de treino',tipo:'descanso',exercicios:[],extra:['AEJ 40min','Cardio adicional 40min']},
- ter:{nome:'Ombro completo',tipo:'treino',descricao:desc+' Mobilidade: 10s por posição.',exercicios:[exP('Flexão solo','1x15'),exP('Elevação lateral + frontal','4x10+10'),exP('Desenvolvimento halter + elevação frontal anilha','4x12+10'),exP('Elevação unilateral frontal halter + bilateral frontal halter','4x10+10'),exP('Facepull','4x15'),exP('Crucifixo invertido halter','4x15')]},
- qua:{nome:'Perna completa',tipo:'treino',descricao:desc+' Mobilidade: 10s por posição.',exercicios:[exP('Agachamento smith','1x20 + 4x12'),exP('Leg 45 unilateral + bilateral','3x15+10'),exP('Stiff + sumô halter','3x12+10'),exP('Afundo halter','4x15'),exP('Cadeira extensora unilateral','4x15'),exP('Cadeira extensora bilateral','4x12 (pico de contração 2s)')]},
- qui:{nome:'Ombro + costas',tipo:'treino',descricao:desc,exercicios:[exP('Flexão solo','1x20'),exP('Desenvolvimento barra + remada alta','4x12+10'),exP('Elevação frontal','3x15'),exP('Elevação lateral','3x15'),exP('Puxador unilateral','3x12'),exP('Puxador aberto + puxador fechado','4x15+10')]},
- sex:{nome:'Descanso de treino',tipo:'descanso',exercicios:[],extra:['AEJ 60min']},
- sab:{nome:'Bíceps + tríceps',tipo:'treino',descricao:desc,exercicios:[exP('Rosca direta barra','1x20'),exP('Rosca 21','3 séries'),exP('Rosca alternada + rosca direta halter','4x12+10'),exP('Tríceps testa + tríceps corda','4x15+10'),exP('Tríceps coice + mergulho livre','4x12+12')]},
- dom:{nome:'Peito + panturrilha + abdômen',tipo:'treino',descricao:desc+' Mobilidade: 15s por posição.',exercicios:[exP('Cross alto','1x20 + 2x15'),exP('Cross baixo','1x15 + 4x12'),exP('Supino reto + crucifixo reto halter','4x15+12'),exP('Voador peitoral','4x12'),exP('Abdominal infra unilateral','3x15'),exP('Abdominal infra bilateral','4x15'),exP('Panturrilha leg + panturrilha em pé','4x12+12')]}
- };
-}
+function seedTreino(){const dados={"ter":["Peito + ombro",10,[["Flexão solo","1x20"],["Voador peitoral","1x15 + 3x12"],["Supino inclinado halter","4x15"],["Crucifixo halter","4x12"],["Desenvolvimento Arnold + elevação lateral","4x12+10"],["Desenvolvimento Smith","4x12 (2s pico embaixo)"]]],"qua":["Perna completa",10,[["Cadeira extensora unilateral","3x20"],["Agachamento Smith","2x20 + 2x15"],["Leg 45","1x20 + 1x15 + 1x12 + 1x8 + 1x6 (aumentar carga)"],["Sumô terra com barra","4x12"],["Stiff barra","3x15"],["Cadeira extensora bilateral","1x20 + 1x15 + 1x12 + 1x8 + 1x6 (aumentar carga)"]]],"sex":["Ombro + costas",15,[["Elevação unilateral lateral cross","3x15"],["Remada alta cross","4x12"],["Desenvolvimento barra + elevação frontal","4x12+10"],["Puxador unilateral","1x15 + 4x10"],["Remada baixa cross","4x10 (2s pico de contração)"],["Remada serrote","3x12"]]],"sab":["Bíceps + tríceps",15,[["Rosca direta barra","1x15 + 4x12 (2s pico de contração)"],["Rosca 21","4x"],["Rosca alternada","4x12"],["Tríceps testa + mergulho livre","4x12+8"],["Tríceps coice cross","3x12"],["Tríceps francês","4x12"]]],"dom":["Ombro + abdômen",15,[["Elevação frontal corda cross","1x20 + 3x15"],["Desenvolvimento Arnold","4x12"],["Elevação frontal unilateral halter","4x12"],["Abdominal infra unilateral","3x12"],["Abdominal infra bilateral","4x12"],["Prancha isométrica","3x1 min"],["Prancha lateral","3x30s cada lado"]]]};const out={};for(const d of ['seg','qui'])out[d]={nome:'Descanso + AEJ',tipo:'descanso',exercicios:[],extra:['AEJ 40 min']};for(const [d,[nome,mob,lista]] of Object.entries(dados))out[d]={nome,tipo:'treino',descricao:'Fase 4: descanso 40s normal / 45s bi-série. Mobilidade '+mob+'s por posição. Progredir carga com amplitude.',exercicios:lista.map(([nome,protocolo],i)=>({id:'f4-'+d+'-'+i,nome,protocolo,series:null,reps:null}))};return out;}
 
 function treinoOmbroPeito() {
   return { nome: 'Ombro + peito', tipo: 'treino', descricao: 'Descanso: 40s em série normal e 50s em bi-série.', exercicios: [exP('Cross alto','1x20 + 3x12'),exP('Voador peitoral','1x15 + 3x10'),exP('Supino inclinado com barra','1x20 + 3x10'),exP('Crucifixo inclinado com halter','4x12'),exP('Desenvolvimento com halter','4x12'),exP('Elevação lateral com halter','3x12'),exP('Elevação frontal com corda no cross','3x12'),exP('Elevação unilateral frontal no cross','3x15')] };
@@ -191,7 +174,7 @@ function initData() {
  DB.evolucao=loadJSON(LS.evolucao,null)||seedEvolucao();
  DB.backupMeta=loadJSON(LS.backupMeta,null)||{ultimoBackup:null};
  DB.hormonal=loadJSON(LS.hormonal,null)||seedHormonal();
- if(anterior<5){
+ if(anterior<6){
    // Atualizar apenas o plano ativo; preservar registros, evolução, backup e protocolo pessoal.
    DB.dieta=seedDieta(); DB.treino=seedTreino(); DB.suplementos=seedSuplementos();
    DB.config.metaAgua=6;
@@ -242,7 +225,7 @@ function calcularAderencia(iso) {
   const treinoDia = DB.treino[diaKey];
 
   // Dieta
-  const refeicoes = DB.dieta;
+  const refeicoes = dietaDia(iso);
   let dietaSoma = 0;
   refeicoes.forEach(r => {
     const st = reg.dieta[r.id] && reg.dieta[r.id].status;
@@ -275,7 +258,7 @@ function calcularAderencia(iso) {
   const agendaHormonal = DB.hormonal.agenda[diaKey] || [];
   const hormonalPct = agendaHormonal.length ? (reg.hormonal && reg.hormonal.status === 'aplicado' ? 100 : 0) : null;
   const scoreBase = dietaPct * 0.40 + treinoPct * 0.25 + cardioPct * 0.15 + aguaPct * 0.10 + supPct * 0.10;
-  const score = Math.round(hormonalPct === null ? scoreBase : scoreBase * 0.90 + hormonalPct * 0.10);
+  const score = Math.round(scoreBase);
 
   return { score, dietaPct, treinoPct, cardioPct, aguaPct, supPct, hormonalPct };
 }
@@ -346,7 +329,7 @@ function renderHoje() {
     { nome: 'Água', pct: ad.aguaPct },
     { nome: 'Suplementação', pct: ad.supPct },
   ];
-  if (ad.hormonalPct !== null) cats.push({ nome: 'Hormônios ☠️', pct: ad.hormonalPct });
+  
   document.getElementById('catGrid').innerHTML = cats.map(c => `
     <div class="cat-card">
       <div class="cat-card-top">
@@ -369,7 +352,7 @@ function renderPendentes(iso) {
   const treinoDia = DB.treino[diaKey];
   const itens = [];
 
-  DB.dieta.forEach(r => {
+  dietaDia(iso).forEach(r => {
     if (!reg.dieta[r.id] || !reg.dieta[r.id].status) {
       itens.push({ label: r.nome, tempo: r.horario, acao: () => switchView('dieta') });
     }
@@ -623,14 +606,14 @@ function salvarCargaExercicio(iso, treinoDia, exId) {
 function renderDieta() {
   const iso = state.viewDate;
   const reg = getRegistro(iso);
-  const totalKcal = DB.dieta.reduce((s, r) => s + (r.kcal || 0), 0);
-  const totalP = DB.dieta.reduce((s, r) => s + (r.proteina || 0), 0);
-  const totalC = DB.dieta.reduce((s, r) => s + (r.carbo || 0), 0);
-  const totalG = DB.dieta.reduce((s, r) => s + (r.gordura || 0), 0);
-  document.querySelector('#view-dieta .subtitle').textContent = totalKcal ? `~${totalKcal} kcal/dia · P ${totalP}g · C ${totalC}g · G ${totalG}g` : 'Plano alimentar Fase 1 · quantidades conforme protocolo';
+  const totalKcal = dietaDia(iso).reduce((s, r) => s + (r.kcal || 0), 0);
+  const totalP = dietaDia(iso).reduce((s, r) => s + (r.proteina || 0), 0);
+  const totalC = dietaDia(iso).reduce((s, r) => s + (r.carbo || 0), 0);
+  const totalG = dietaDia(iso).reduce((s, r) => s + (r.gordura || 0), 0);
+  document.querySelector('#view-dieta .subtitle').textContent = totalKcal ? `~${totalKcal} kcal/dia · P ${totalP}g · C ${totalC}g · G ${totalG}g` : 'Fase 4 · Dieta '+dietaNumero(iso)+' · Ciclo de carboidratos';
 
   const el = document.getElementById('dietaConteudo');
-  el.innerHTML = DB.dieta.slice().sort((a, b) => a.ordem - b.ordem).map(r => {
+  el.innerHTML = dietaDia(iso).slice().sort((a, b) => a.ordem - b.ordem).map(r => {
     const dado = reg.dieta[r.id] || {};
     return `
     <div class="refeicao-card">
@@ -862,7 +845,7 @@ function mostrarDetalheDia(iso) {
   let html = `<div class="detalhe-linha"><strong>Pontuação</strong><strong style="color:${banda.color}">${ad.score} · ${banda.emoji} ${banda.label}</strong></div>`;
 
   html += `<div class="detalhe-secao"><div class="detalhe-secao-titulo">Dieta</div>`;
-  DB.dieta.forEach(r => {
+  dietaDia(iso).forEach(r => {
     const st = reg.dieta[r.id] && reg.dieta[r.id].status;
     const label = st === 'conforme' ? '✅ Conforme' : st === 'parcial' ? '🟨 Parcial' : st === 'fora' ? '❌ Fora' : '— Não marcado';
     html += `<div class="detalhe-linha"><span>${escapeHtml(r.nome)}</span><span>${label}</span></div>`;
