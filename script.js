@@ -17,7 +17,7 @@ const LS = {
   appVersion: 'psp_app_version',
 };
 
-const APP_VERSION = 7;
+const APP_VERSION = 8;
 
 const DIAS_SEMANA_NOME = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
 const DIAS_SEMANA_KEY = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
@@ -166,8 +166,8 @@ let DB = {};
 function initData() {
  const anterior=Number(localStorage.getItem(LS.appVersion)||1);
  DB.config=loadJSON(LS.config,null)||seedConfig();
- DB.dieta=loadJSON(LS.dieta,null)||seedDieta();
- DB.treino=loadJSON(LS.treino,null)||seedTreino();
+ DB.dieta=seedDieta();
+ DB.treino=seedTreino();
  DB.suplementos=loadJSON(LS.suplementos,null)||seedSuplementos();
  DB.registros=loadJSON(LS.registros,null)||{};
  DB.ultimaCarga=loadJSON(LS.ultimaCarga,null)||{};
