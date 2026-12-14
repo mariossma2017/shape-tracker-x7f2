@@ -17,7 +17,7 @@ const LS = {
   appVersion: 'psp_app_version',
 };
 
-const APP_VERSION = 6;
+const APP_VERSION = 7;
 
 const DIAS_SEMANA_NOME = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
 const DIAS_SEMANA_KEY = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
@@ -174,7 +174,7 @@ function initData() {
  DB.evolucao=loadJSON(LS.evolucao,null)||seedEvolucao();
  DB.backupMeta=loadJSON(LS.backupMeta,null)||{ultimoBackup:null};
  DB.hormonal=loadJSON(LS.hormonal,null)||seedHormonal();
- if(anterior<6){
+ if(anterior<7 || !Array.isArray(DB.dieta) || ![1,2,3].every(n=>DB.dieta.filter(r=>r.ciclo===n).length===6)){
    // Atualizar apenas o plano ativo; preservar registros, evolução, backup e protocolo pessoal.
    DB.dieta=seedDieta(); DB.treino=seedTreino(); DB.suplementos=seedSuplementos();
    DB.config.metaAgua=6;
