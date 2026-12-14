@@ -131,13 +131,13 @@
         </div>
         <div class="protocol-syringe">💉</div>
       </div>
-      <div class="protocol-summary" id="protocoloResumo"></div>
+      <div class="protocol-summary" id="protocoloResumo"></div><div class="panel"><div class="panel-header"><h2>Registro pessoal · Dezembro</h2></div><p class="muted small">Anotações informadas pelo usuário, não constituem prescrição médica.</p><textarea id="registroHormonalDez" rows="7" style="width:100%" aria-label="Registro pessoal do protocolo"></textarea></div>
       <div class="panel fase1-panel">
-        <div class="panel-header"><h2>Fase 3 Low · Diretrizes</h2></div>
+        <div class="panel-header"><h2>Fase 4 · Diretrizes</h2></div>
         <div class="fase1-grid">
           <div><span>💧</span><strong>6 litros</strong><small>Água, chás e café</small></div>
-          <div><span>🏃</span><strong>AEJ semanal</strong><small>30 a 60min conforme o dia</small></div>
-          <div><span>❤️</span><strong>300min AEJ</strong><small>Mais 40min cardio segunda</small></div>
+          <div><span>🏃</span><strong>AEJ semanal</strong><small>40 min diariamente</small></div>
+          <div><span>❤️</span><strong>280min AEJ</strong><small>Limite do plano: 120 bpm</small></div>
           <div><span>⏱️</span><strong>40s / 45s</strong><small>Descanso normal / bi-série</small></div>
         </div>
         <div class="fase1-notes">
@@ -407,7 +407,7 @@
         </div>
       </div>
 
-      <p class="app-version">Projeto Shape de Pai · Fase 3 Low</p>
+      <p class="app-version">Projeto Shape de Pai · Fase 4</p>
     </section>
 
   </main>
@@ -479,6 +479,6 @@
 <!-- ===================== TOAST ===================== -->
 <div class="toast" id="toast" hidden></div>
 
-<script src="script.js"></script>
+<script src="script.js"></script><script>(function(){const e=document.getElementById('registroHormonalDez');e.value=localStorage.getItem('psp_registro_dez')||'Enantato: 1 ml, segunda e quinta\nMasteron: 1 ml, DSDN\nPré-treino: 40 mg stano + 100 ml Coca Zero\nPré-AEJ: 200 mg cafeína + 500 ml água';e.addEventListener('input',()=>localStorage.setItem('psp_registro_dez',e.value));})();</script>
 </body>
 </html>
